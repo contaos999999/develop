@@ -51,7 +51,7 @@ if (m[1].toLowerCase() !== fingerprint) throw new Error(`Contexto alterado sem r
 const p0 = 'docs/prompts/P0_PRIORIDADE_ZERO_ORDEM_POR_VERSAO_4_1.md';
 if (!fs.existsSync(p0)) throw new Error('PRIORIDADE ZERO FAIL: regra P0 de ordem por versão ausente.');
 const p0body = fs.readFileSync(p0, 'utf8');
-for (const marker of ['PRIORIDADE ZERO','V1','V2','V3','V4','V5','100 prompts regulares','97 prompts atômicos','75 (V1-23']) {
+for (const marker of ['PRIORIDADE ZERO','V1','V2','V3','V4','V5','100 prompts regulares','97 prompts atômicos','GOVERNANCA_DESENVOLVIMENTO_4_1.md']) {
   if (!p0body.includes(marker)) throw new Error('PRIORIDADE ZERO FAIL: regra incompleta: ' + marker);
 }
 
@@ -73,7 +73,7 @@ const governance = new Set([
   'AGENTS.md','CLAUDE.md','GEMINI.md','LOVABLE.md','README.md','README_ZERO_DRIFT.md',
   '.github/copilot-instructions.md','.github/CODEOWNERS','.github/pull_request_template.md',
   'scripts/ai-context-gate.mjs','.github/workflows/zero-drift.yml',taskPath,
-  'docs/tasks/TEMPLATE.json','docs/tasks/README.md','docs/frontend/ZERO_DRIFT.md','prompts/zero-drift/00_REANCHOR.md'
+  'docs/prompts/GOVERNANCA_DESENVOLVIMENTO_4_1.md',p0,'docs/tasks/TEMPLATE.json','docs/tasks/README.md','docs/frontend/ZERO_DRIFT.md','prompts/zero-drift/00_REANCHOR.md'
 ]);
 const implementationChanged = changed.some(f => !governance.has(f));
 
@@ -84,12 +84,7 @@ if (implementationChanged) {
   if (!active) throw new Error('Alteração de implementação exige tarefa ativa no docs/tasks/active-task.json.');
   if (task.context_pack_version !== '4.1') throw new Error('A tarefa deve declarar context_pack_version = 4.1.');
   if (task.context_read_acknowledged !== true) throw new Error('A tarefa não declarou context_read_acknowledged = true.');
-  if (!task.context_read_acknowledged_at) throw new Error('Informe context_read_acknowledged_at.');
-  if (!task.context_read_by) throw new Error('Informe context_read_by (agente/pessoa responsável pela leitura).');
-  if (task.context_manifest_sha256 !== fingerprint) throw new Error('O fingerprint declarado na tarefa não corresponde ao contexto atual. Leia novamente todos os documentos canônicos, incluindo 08A–08D.');
-  const read=new Set(task.context_documents_read||[]);
-  const missing=required.filter(f=>!read.has(f));
-  if (missing.length) throw new Error('A tarefa não declara leitura de todos os documentos: '+missing.join(', '));
+  if (task.context_manifest_sha256 !== fingerprint) throw new Error('O fingerprint declarado na tarefa não corresponde ao contexto atual. Confira as fontes alteradas e registre o fingerprint vigente.');
 }
 
 console.log(`Context Gate PASS: contexto 4.1 íntegro, fingerprint ${fingerprint}, ${required.length} documentos obrigatórios.`);

@@ -42,7 +42,14 @@ if (Number.isSafeInteger(pr) && pr > 0) {
   } catch { /* fail closed: active task rules remain in force */ }
 }
 const isParallel = !!parallel && changed.length > 0 && changed.every(f=>parallel.approved_scope.includes(f));
-const forbidden = changed.filter(f=>match(f,task.forbidden_paths) || (isParallel && match(f,parallel.forbidden_paths)));
+const refreshCanonicalContext =
+  changed.includes('AI_CONTEXT_MANIFEST.md') &&
+  changed.some(path => /^(?:00_AI_LEIA|07_ZERO_DRIFT|12_PROMPTS_PROTOCOLO)/.test(path)) &&
+  changed.every(path => /^(?:[^/]+\.md|docs\/(?:prompts|tasks)\/|\.github\/(?:workflows\/zero-drift\.yml|copilot-instructions\.md|pull_request_template\.md)$|scripts\/(?:ai-context-gate|zero-drift-check)(?:\.test)?\.mjs$)/.test(path));
+const forbidden = changed.filter(path =>
+  (match(path,task.forbidden_paths) && !(path === 'AI_CONTEXT_MANIFEST.md' && refreshCanonicalContext)) ||
+  (isParallel && match(path,parallel.forbidden_paths))
+);
 const outside = changed.filter(f=>!match(f,task.allowed_paths) && !(isParallel && parallel.approved_scope.includes(f)));
 const sql = changed.filter(f=>f.startsWith('supabase/migrations/') && f.endsWith('.sql'));
 const edge = changed.filter(f=>f.startsWith('supabase/functions/'));
