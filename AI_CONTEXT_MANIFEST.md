@@ -1,6 +1,6 @@
 # ContaOS 4.1 — Manifesto do Contexto Obrigatório
 
-Fingerprint SHA-256 combinado: `c5dc0a97dd3a371fbdfbbd425c3fd31089e2d82f7c51a7458f0ecaedc2330088`
+Fingerprint SHA-256 combinado: `9c6e3ecab1c2dde104494b96ae988ace332924178fe77959e9d19875f2ad4fc8`
 
 Arquivos obrigatórios:
 - `00_AI_LEIA_ANTES_DE_ALTERAR.md`
