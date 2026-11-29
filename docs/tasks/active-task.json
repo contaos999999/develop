@@ -396,6 +396,22 @@
     "restore_trigger_integrated_commit": "39e7baeeec3990b664ca54c6f3ae09e9f7ea3e63"
   },
   "allowed_paths": [
+    "scripts/zero-drift-check.test.mjs",
+    "scripts/zero-drift-check.mjs",
+    "docs/prompts/GOVERNANCA_DESENVOLVIMENTO_4_1.md",
+    "docs/prompts/P0_PRIORIDADE_ZERO_ORDEM_POR_VERSAO_4_1.md",
+    "00_AI_LEIA_ANTES_DE_ALTERAR.md",
+    "07_ZERO_DRIFT_GOVERNANCA_4_1.md",
+    "12_PROMPTS_PROTOCOLO_IMPLEMENTACAO_4_1.md",
+    "AI_CONTEXT_MANIFEST.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "LOVABLE.md",
+    ".github/copilot-instructions.md",
+    ".github/workflows/zero-drift.yml",
+    "scripts/ai-context-gate.mjs",
+    ".github/pull_request_template.md",
     "docs/tasks/active-task.json",
     "docs/backend/TRILHA_C_SCOPE_QUOTA_HML_PLAN_2026-11-08.md",
     "supabase/tests/copilot_hml.mjs",
@@ -1713,7 +1729,7 @@
       "gate_ci": 42451366023
     }
   },
-  "context_manifest_sha256": "c5dc0a97dd3a371fbdfbbd425c3fd31089e2d82f7c51a7458f0ecaedc2330088",
+  "context_manifest_sha256": "9c6e3ecab1c2dde104494b96ae988ace332924178fe77959e9d19875f2ad4fc8",
   "document_head_authorization": {
     "mode": "EXACT_CHECKED_OUT_HEAD_AND_LIVE_MAIN",
     "task": "P0-CRUD-GLOBAL-HML-20261107",
