@@ -4,9 +4,9 @@
 
 > **Emenda P0-CERT-LIVE-001 (22/11/2026; vigência após merge protegido):** V1–V5 são certificadas por provas automatizadas de código, integração, segurança, regressões, CI e revisão independente. Contraprovas LIVE autenticadas não bloqueiam individualmente V1–V5; ficam obrigatórias no GATE PROD após todas as cinco versões, sem PASS presumido ou autorização automática de PROD. Ver `P0_CERT_LIVE_001_2026-11-22.md`.
 
-## Regra mandatória
+## Sequência do planejamento
 
-**Executar, com comprovação individual, TODOS os 100 prompts regulares 00–99 e TODOS os 97 prompts atômicos 000–096, mas ORGANIZAR o desenvolvimento por VERSÃO DO PRODUTO: concluir, validar, homologar e certificar V1 antes de iniciar V2; repetir V2→V3→V4→V5; por último executar a auditoria transversal/certificação global e decidir GO/NO-GO de produção.**
+Use a [governança vigente](GOVERNANCA_DESENVOLVIMENTO_4_1.md). O catálogo preserva **100 prompts regulares** e **97 prompts atômicos**. Os blocos identificam o escopo cumulativo a comprovar em cada versão. Entregas com dependências materiais satisfeitas podem avançar em paralelo. PRIORIDADE ZERO se aplica aos riscos materiais definidos na governança.
 
 ### Sequência obrigatória dos 57 regulares ainda restantes
 
@@ -31,19 +31,9 @@
 
 **97 no total = 1 identidade visual + 84 RF + 12 NFR.** Atômicos são requisitos transversais/funcionais, **não** 97 novas telas ou 97 BUILDs artificiais. Cada prompt regular deve localizar e confrontar seus requisitos com a fonte original, registrar PLAN/GATE, implementações e provas, sem confundir inventário com certificação.
 
-### Gates rígidos de saída por versão
+### Validação e registro
 
-A versão só se torna **PASS/CERTIFICADA** se houver documento de certificação publicado em PR integrado à main com SHA/CI, tabela 100%-conforme de regulares da versão (incluindo legado V1 00–42), atômicos aplicáveis, RNFs, segurança, RLS/tenancy sob sua prova exigível, auditoria e fontes, testes positivos/negativos, TDD, build, Zero-Drift, identidade visual BRAND-01, responsividade e acessibilidade, Teste C independente e **dois checks CI verdes no mesmo SHA**. Falta relevante, FAIL ou NÃO VERIFICADO obrigatório = **NO-GO da versão**; corrigir nela, sem saltar para próxima. N/A legítimo exige justificativa rastreável; não usar mock ou tela existente como prova operacional.
-
-**Decisão de HML preservada:** ensaio operacional RLS A/B entre organizações do frontend permanece **NÃO VERIFICADO, FACULTATIVO APÓS O REGULAR 99 E NÃO BLOQUEANTE ISOLADAMENTE AO DESENVOLVIMENTO**, conforme decisão do titular já versionada; isto não dispensa os demais checks de isolamento/segurança nem autoriza alegar que a prova real foi executada.
-
-### Registro e execução
-
-- O repositório frontend `contaos999999/contaos-hml-control` contém a norma detalhada `docs/frontend/governanca/P0_PRIORIDADE_ZERO_ORDEM_POR_VERSAO_4_1.md`, o catálogo imutável de sequenciamento `P0_ORDEM_POR_VERSAO_4_1.json` e o gate automatizado `scripts/p0-version-order-gate.mjs`, incluído na CI Zero-Drift e com testes negativos.
-- **Antes de qualquer mudança**, leia `AGENTS.md`, **este arquivo**, os 25 documentos canônicos do `00_AI_LEIA_ANTES_DE_ALTERAR.md`, o fingerprint, o manifesto da tarefa e o checkpoint oficial frontend. Confirme HEADs e matriz P0 atual, sobretudo o último certificado efetivamente integrado. Ferramentas incapazes de ler = **PARAR sem alterar**.
-- **Backend permanece certificado e protegido:** esta decisão é organizacional. **Não habilita** nova migration, DDL, RPC, Edge Function, RLS, Storage, Auth, segredo ou acesso PROD. Lacuna backend exige aprovação específica e PLAN/GATE próprios, sem tocar dados de produção.
-- Se existirem documentos antigos prescrevendo avançar 43→44 por numeração ou GO/NO-GO antes do fechamento V1–V5, esta decisão expressa P0 **prevalece apenas no sequenciamento**; não revoga requisitos, escopo, evidências nem segurança.
-- Atualizar status da execução, certificados e checkpoints nos PRs, sem apagar histórico. **Próximo regular: 43/V1-22, depois 75/V1-23 e certificar V1, só então 44/V2-01.**
+Cada versão tem uma homologação consolidada com cobertura funcional, interna e cumulativa, evidência nativa dos testes, revisão assistida autêntica e readback da integração. A promoção a PROD requer autorização e validação humana próprias.
 
 ### Proveniência
 

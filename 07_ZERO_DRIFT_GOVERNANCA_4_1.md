@@ -41,24 +41,9 @@ Impedir que uma tarefa localizada altere arquitetura, domínio, segurança ou co
 14. entre alternativas igualmente conformes, a execução deve usar a que consome menos créditos do Lovable;
 15. economia de crédito nunca autoriza reduzir teste, segurança, rastreabilidade, acessibilidade, responsividade, evidência, fidelidade ao PRD ou qualquer gate do pacote 4.1.
 
-## 4. Ciclo obrigatório
+## 4. Fluxo de entrega
 
-1. ler integralmente o contexto raiz 00–18, incluindo as quatro partes 08A–08D da matriz 96/96;
-2. ler `active-task.json`;
-3. inspecionar código/banco relacionado;
-4. elaborar plano mínimo;
-5. verificar se banco/RLS/RPC/Edge/Auth serão tocados;
-6. obter autorização conforme manifesto;
-7. executar Build mínimo;
-8. rodar testes sem autoexpansão de escopo;
-9. auditar diff;
-10. validar migrations;
-11. scan de secrets/segurança;
-12. CI;
-13. evidência de aceite;
-14. concluir tarefa.
-
-Durante esse ciclo, usar Lovable apenas quando a etapa realmente depender do editor/runtime/frontend Lovable. GitHub e Supabase devem ser usados diretamente para tarefas de documentação, inspeção, rastreabilidade e evidência que não exijam o Lovable.
+Siga a [`GOVERNANCA_DESENVOLVIMENTO_4_1.md`](docs/prompts/GOVERNANCA_DESENVOLVIMENTO_4_1.md). Vincule o escopo e os requisitos à PR, implemente, valide no CI, faça a revisão assistida e integre pela branch protegida. Use o próprio diff e os resultados do GitHub para rastreabilidade. A validação pós-merge atualiza a situação da entrega no checkpoint oficial.
 
 ## 5. Sinais clássicos de drift
 
@@ -79,27 +64,13 @@ Durante esse ciclo, usar Lovable apenas quando a etapa realmente depender do edi
 - reenvio de prompt Lovable enquanto o turno anterior ainda está processando;
 - uso do Lovable para tarefa que poderia ser concluída diretamente via GitHub ou Supabase sem perda de evidência.
 
-## 6. Manifesto de tarefa
+## 6. Escopo da entrega
 
-Toda tarefa que altere implementação deve registrar no `active-task.json`, no mínimo:
-- id/título/status;
-- contexto 4.1 lido e fingerprint atual;
-- arquivos permitidos/proibidos;
-- flags de autorização de DB/RLS/Edge/Auth;
-- objetos aprovados;
-- critérios de aceite;
-- testes obrigatórios.
+O `active-task.json` vincula alterações de implementação ao contexto vigente, a um objetivo e aos caminhos permitidos e proibidos. Registre exceções materiais de banco, RLS, Edge, Auth ou Storage e seus testes conforme o impacto. Uma entrega pode reunir planejamento e implementação na própria PR.
 
 ## 7. Context Gate
 
-O repositório deve manter um gate automatizado que:
-- confirma presença de todos os documentos canônicos, incluindo 08A–08D;
-- calcula fingerprint SHA-256 do conjunto;
-- exige declaração de leitura do contexto em tarefa ativa quando houver alteração de implementação;
-- bloqueia alteração de implementação usando manifesto desatualizado;
-- permite atualização controlada dos próprios documentos de governança sem exigir falsa declaração de uma tarefa funcional.
-
-O gate não prova biologicamente que uma IA “leu”, mas transforma a leitura em obrigação explícita, verificável e ligada ao hash da versão do contexto.
+O gate verifica o conjunto canônico por SHA-256 e o fingerprint da tarefa. A versão e o fingerprint identificam integralmente os documentos já cobertos, sem listas e carimbos de leitura repetidos para cada PR. Aprovação humana e escopo material permanecem verificáveis no processo protegido de revisão.
 
 ## 8. Disciplina canônica de economia de créditos Lovable
 

@@ -2,45 +2,13 @@
 
 Consolida `Manual_Mestre_Prompts_4_1_100_PRD.docx`, `Manual_Mestre_Prompts_Lovable_Backend_Supabase_Frontend_1_a_5.*` e `Caderno_96_Prompts_Atomicos_PRD_v1_0.docx`.
 
-## 1. Regra principal
+## 1. Aplicação dos prompts
 
-Prompts do pacote são **instrumentos de execução do PRD**, não autorização para reinterpretar o produto. O agente deve primeiro ler PRD/Premissas/Arquitetura/Zero-Drift e o estado atual do repositório.
+Use os prompts como fontes de requisitos e critérios de aceite. O processo vigente está na [`GOVERNANCA_DESENVOLVIMENTO_4_1.md`](docs/prompts/GOVERNANCA_DESENVOLVIMENTO_4_1.md).
 
-## 2. Fluxo de prompt
+## 2. Entrega e testes
 
-Para cada capacidade:
-
-### A. PLAN MODE
-O agente deve:
-1. citar requisito(s) e tela(s);
-2. localizar backend existente antes de criar qualquer coisa;
-3. identificar tabelas/RLS/RPCs/Edge já presentes;
-4. apontar arquivos que seriam alterados;
-5. explicar impacto em segurança, histórico, tenant, portões e temporalidade;
-6. propor a menor mudança possível;
-7. listar testes;
-8. não editar ainda.
-
-### B. BUILD MODE
-Somente após plano aprovado:
-- alterar exclusivamente arquivos autorizados;
-- não refatorar por conveniência;
-- reutilizar backend certificado;
-- migration nova se realmente necessária;
-- mensagens PT-BR;
-- preservar contratos/API existentes.
-
-### C. TESTE
-Depois do Build:
-- happy path;
-- erro;
-- perfil não autorizado;
-- isolamento RLS;
-- auditoria;
-- concorrência/idempotência quando aplicável;
-- acessibilidade para UI;
-- Zero-Drift;
-- não corrigir automaticamente item fora do escopo.
+Vincule os prompts pertinentes no planejamento da entrega. Reúna código, validações reproduzíveis, regressões e evidência nativa em uma PR coerente. A investigação e o teste causal são proporcionais ao impacto, à recorrência e à incerteza. A revisão assistida com `edivan5002` e o merge protegido antecedem a validação funcional da entrega.
 
 ## 3. Caderno atômico 96/96
 

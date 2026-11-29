@@ -36,20 +36,9 @@ Leia **nesta ordem, sem pular**:
 
 Depois leia também o escopo ativo em `docs/tasks/active-task.json`, o certificado em `docs/CERTIFICACAO_BACKEND_HML_4_1.md`, as migrations afetadas e os testes relacionados.
 
-## 2. Declaração obrigatória antes de editar
+## 2. Escopo e fonte vigente
 
-Antes da primeira alteração, o agente deve registrar no manifesto da tarefa:
-
-- `context_pack_version = 4.1`;
-- `context_read_acknowledged = true`;
-- lista completa dos documentos obrigatórios lidos;
-- hash/fingerprint do contexto vigente;
-- objetivo exato da tarefa;
-- arquivos permitidos e proibidos;
-- se banco, RLS, Edge Function ou Auth podem ser alterados;
-- testes que provarão que a mudança não criou drift.
-
-Sem essa declaração, a tarefa deve ser tratada como **NO-GO**.
+Consulte a [`GOVERNANCA_DESENVOLVIMENTO_4_1.md`](docs/prompts/GOVERNANCA_DESENVOLVIMENTO_4_1.md). Identifique os requisitos, o objetivo, os caminhos de escopo, as mudanças sensíveis e os testes na entrega. O manifesto de tarefa vincula a implementação ao fingerprint do contexto vigente.
 
 ## 3. Hierarquia de autoridade
 

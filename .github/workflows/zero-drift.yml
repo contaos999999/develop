@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: backend-zero-drift-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   guard:
     runs-on: ubuntu-latest
@@ -34,20 +38,15 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Context Gate — leitura obrigatória 4.1
         run: node scripts/ai-context-gate.mjs
-      - name: Zero-Drift authorization regression tests
-        run: node --test scripts/zero-drift-check.test.mjs
+      - name: Regressões de autorização e integridade
+        run: |
+          node --check tests/load/k6-hml.js
+          node --test scripts/zero-drift-check.test.mjs scripts/hml-history-source-gate.test.mjs tests/load/rnf-contract.test.mjs supabase/tests/storage_upload_rbac.test.mjs
+          python3 -m py_compile supabase/tests/rbac_jwt_probe.py
       - name: Zero-Drift
         run: node scripts/zero-drift-check.mjs
       - name: Prompt Crosswalk — regular 00–99 x atômico 000–096
         run: node scripts/prompt-crosswalk-gate.mjs
-      - name: RNF — contrato estático de carga (sem acesso HML)
-        run: |
-          node --check tests/load/k6-hml.js
-          node --test tests/load/rnf-contract.test.mjs
-      - name: RBAC Edge upload authorization regression
-        run: |
-          node --test supabase/tests/storage_upload_rbac.test.mjs
-          python3 -m py_compile supabase/tests/rbac_jwt_probe.py
       - name: Architecture Guard
         run: node scripts/architecture-guard.mjs
       - name: SQL Security Guard
@@ -67,7 +66,6 @@ jobs:
       - name: Historical HML source integrity
         run: |
           node scripts/hml-history-source-gate.mjs
-          node --test scripts/hml-history-source-gate.test.mjs
           python3 -m json.tool supabase/tests/history-catalog-before.json > /dev/null
       - name: Segredos proibidos
         shell: bash
@@ -77,3 +75,14 @@ jobs:
             exit 1
           fi
           echo 'Scan de secrets PASS.'
+      - name: Registrar validação do backend
+        if: ${{ always() }}
+        env:
+          CHECK_RESULT: ${{ job.status }}
+        run: |
+          {
+            printf '## Backend · verificação estática e regressões\n\n'
+            printf -- '- SHA do checkout: `%s`\n' "$(git rev-parse HEAD)"
+            printf -- '- Resultado do job: %s\n' "$CHECK_RESULT"
+            printf -- '- Execução: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"
