@@ -1,0 +1,32 @@
+{
+  "migration_sha256": "10943909c851bcf31c92d8ddb150ddc63a4914417701c960dd57dc7bf74963e8",
+  "function": {
+    "schema": "public",
+    "name": "obter_dashboard_financeiro_v3",
+    "args": "p_id_contrato uuid, p_inicio date, p_fim date",
+    "owner": "postgres",
+    "definer": false,
+    "config": [
+      "search_path=\"\""
+    ],
+    "language": "plpgsql",
+    "returns": "jsonb",
+    "auth_exec": true,
+    "anon_exec": false,
+    "service_exec": false,
+    "public_exec": false,
+    "body_md5": "205a133e6d85a30d8e52cb8f7d369b64",
+    "acl": [
+      {
+        "grantee": "authenticated",
+        "privilege": "EXECUTE",
+        "grantable": false
+      },
+      {
+        "grantee": "postgres",
+        "privilege": "EXECUTE",
+        "grantable": false
+      }
+    ]
+  }
+}

@@ -465,6 +465,21 @@ if v277_migration.is_file():
  expected['columns'].append(column)
  print('V277_CATALOG_PASS: corpo e ACL exatos, FK, índice e RLS conferidos')
 
+v350_migration=root.parent/'migrations'/'20261130092355_v3_50_dashboard_financeiro.sql'
+if v350_migration.is_file():
+ pins=json.loads((root/'v3_50_catalog_pins.json').read_text())
+ if hashlib.sha256(v350_migration.read_bytes()).hexdigest()!=pins['migration_sha256']:
+  raise SystemExit('V350_CATALOG_FAIL: migration SHA-256 mismatch')
+ finance_query=copilot_query[:copilot_query.rindex('where (n.nspname,p.proname) in (')]+(
+  "where n.nspname='public' and p.proname='obter_dashboard_financeiro_v3';"
+ )
+ finance_functions=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',finance_query],text=True))
+ if finance_functions!=[pins['function']]:
+  raise SystemExit('V350_CATALOG_FAIL: assinatura, corpo, proprietário ou ACL divergentes')
+ keys=('schema','name','args','definer','config','auth_exec','anon_exec')
+ expected['functions'].append({key:pins['function'][key] for key in keys})
+ print('V350_CATALOG_PASS: RPC invocadora e ACL exata')
+
 expected=reconcile_document_upload_wrapper(expected,actual)
 expected=reconcile_document_version_wrapper(expected,actual)
 expected=reconcile_document_vigency_wrapper(expected,actual)
