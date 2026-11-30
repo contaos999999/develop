@@ -397,6 +397,10 @@
   },
   "allowed_paths": [
     "supabase/migrations/20261129155927_v2_77b_manifesto_reapresentacao.sql",
+    "supabase/migrations/20261130005639_v2_77b_manifesto_apresentacao.sql",
+    "supabase/tests/v2_77b_apresentacao_catalog_pins.json",
+    "supabase/tests/v2_77b_apresentacao_fixture.sql",
+    "supabase/tests/v2_77b_apresentacao.test.sql",
     "supabase/tests/v2_77b_manifesto_catalog_pins.json",
     "supabase/tests/v2_49_manifesto_reapresentacao.test.sql",
     "scripts/zero-drift-check.test.mjs",
