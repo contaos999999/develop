@@ -384,6 +384,19 @@ if v249_migration.is_file():
   raise SystemExit('V249_CATALOG_FAIL: corpos, assinaturas, proprietário ou ACL divergentes')
  print('V249_CATALOG_PASS: corpos e ACLs exatos; catálogo original preservado')
 
+v277b_initial=root.parent/'migrations'/'20261130005639_v2_77b_manifesto_apresentacao.sql'
+if v277b_initial.is_file():
+ pins=json.loads((root/'v2_77b_apresentacao_catalog_pins.json').read_text())
+ if hashlib.sha256(v277b_initial.read_bytes()).hexdigest()!=pins['migration_sha256']:
+  raise SystemExit('V277B_APRESENTACAO_CATALOG_FAIL: migration SHA-256 mismatch')
+ initial_query=copilot_query[:copilot_query.rindex('where (n.nspname,p.proname) in (')]+(
+  "where n.nspname in ('privado','public') and p.proname='registrar_apresentacao';"
+ )
+ initial_functions=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',initial_query],text=True))
+ if initial_functions!=pins['functions']:
+  raise SystemExit('V277B_APRESENTACAO_CATALOG_FAIL: corpos, assinaturas, proprietário ou ACL divergentes')
+ print('V277B_APRESENTACAO_CATALOG_PASS: wrapper, corpo privado e ACLs exatos')
+
 v276_migration=root.parent/'migrations'/'20261127211427_p0_v2_76_parecer_apresentacao.sql'
 if v276_migration.is_file():
  v276_pins=json.loads((root/'v2_76_catalog_pins.json').read_text())
