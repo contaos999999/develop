@@ -370,7 +370,17 @@ if v249_migration.is_file():
   "where n.nspname in ('privado','public') and p.proname='registrar_reapresentacao';"
  )
  v249_functions=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',v249_query],text=True))
- if v249_functions!=v249_pins['functions']:
+ expected_v249_functions=v249_pins['functions']
+ v277b_migration=root.parent/'migrations'/'20261129155927_v2_77b_manifesto_reapresentacao.sql'
+ if v277b_migration.is_file():
+  manifesto=json.loads((root/'v2_77b_manifesto_catalog_pins.json').read_text())
+  if hashlib.sha256(v277b_migration.read_bytes()).hexdigest()!=manifesto['migration_sha256']:
+   raise SystemExit('V277B_MANIFESTO_CATALOG_FAIL: migration SHA-256 mismatch')
+  expected_v249_functions=[
+   {**item,'body_md5':manifesto['private_body_md5']} if item['schema']=='privado' else item
+   for item in expected_v249_functions
+  ]
+ if v249_functions!=expected_v249_functions:
   raise SystemExit('V249_CATALOG_FAIL: corpos, assinaturas, proprietário ou ACL divergentes')
  print('V249_CATALOG_PASS: corpos e ACLs exatos; catálogo original preservado')
 

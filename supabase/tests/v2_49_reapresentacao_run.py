@@ -63,3 +63,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
 assert sum("VERSAO_REGISTRADA" in linha for linha in retornos) == 1, retornos
 assert sum("CHAVE_EM_CONFLITO" in linha for linha in retornos) == 1, retornos
 print("V2_49_CONCORRENCIA_PASS: um pacote por intenção e conflito entre rodadas")
+
+manifesto = root.parent / "migrations" / "20261129155927_v2_77b_manifesto_reapresentacao.sql"
+sql("-f", str(manifesto), check=True)
+sql("-f", str(root / "v2_49_manifesto_reapresentacao.test.sql"), check=True)

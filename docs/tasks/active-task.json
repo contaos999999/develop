@@ -396,6 +396,9 @@
     "restore_trigger_integrated_commit": "39e7baeeec3990b664ca54c6f3ae09e9f7ea3e63"
   },
   "allowed_paths": [
+    "supabase/migrations/20261129155927_v2_77b_manifesto_reapresentacao.sql",
+    "supabase/tests/v2_77b_manifesto_catalog_pins.json",
+    "supabase/tests/v2_49_manifesto_reapresentacao.test.sql",
     "scripts/zero-drift-check.test.mjs",
     "scripts/zero-drift-check.mjs",
     "docs/prompts/GOVERNANCA_DESENVOLVIMENTO_4_1.md",
