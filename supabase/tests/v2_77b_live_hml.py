@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
+import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -64,7 +65,7 @@ def fixture(actor, index, run):
         "actor": actor,
         "org": str(uuid4()), "contractor": str(uuid4()), "contract": str(uuid4()),
         "competence": str(uuid4()), "review": str(uuid4()), "analysis": str(uuid4()),
-        "label": f"ContaOS HML 77B {run} {actor}",
+        "label": f"ContaOS HML 77B {run} {actor}", "membership": str(uuid4()),
         "email": f"contaos-hml-77b-{marker}@example.invalid",
         "password": secrets.token_urlsafe(36) + "Aa1!",
         "marker": marker,
@@ -87,7 +88,8 @@ def persist(database, fixtures):
             f"insert into public.organizacoes(id,razao_social,nome_fantasia) values({q['org']},{q['label']},{q['label']});",
             f"insert into public.contratantes(id,id_organizacao,razao_social) values({q['contractor']},{q['org']},{q['label']});",
             f"insert into public.contratos(id,id_organizacao,id_contratante,numero,objeto,inicio) values({q['contract']},{q['org']},{q['contractor']},{q['label']},'Fixture HML 77B',{month});",
-            f"insert into public.vinculos_usuarios(id_organizacao,id_usuario,perfil,escopo_todos_contratos,fim_em) values({q['org']},{q['id']},'administrador',true,now()+interval '2 hours');",
+            f"insert into public.vinculos_usuarios(id,id_organizacao,id_usuario,perfil,escopo_todos_contratos,fim_em) values({q['membership']},{q['org']},{q['id']},'prestacao_contas',false,now()+interval '2 hours');",
+            f"insert into public.vinculos_usuario_contratos(id_organizacao,id_vinculo_usuario,id_contrato) values({q['org']},{q['membership']},{q['contract']});",
             f"insert into public.competencias(id,id_organizacao,id_contrato,competencia_referencia,periodo_inicio,periodo_fim,situacao) values({q['competence']},{q['org']},{q['contract']},{month},{month},({month}::date + interval '1 month - 1 day')::date,'pode_apresentar_contratante');",
             f"insert into public.pareceres_internos(id,id_organizacao,id_contrato,id_competencia,versao,texto,hash,status,autor,aprovado_por,aprovado_em) values({q['review']},{q['org']},{q['contract']},{q['competence']},1,'Parecer sintético de homologação',{quote(hashlib.sha256(fields['review'].encode()).hexdigest())},'aprovado',{q['id']},{q['id']},now());",
             f"""insert into public.execucoes_analise(id,id_organizacao,id_contrato,id_competencia,tipo,status,hash_entrada,concluida_em)
@@ -154,7 +156,14 @@ def quarantine(database, admin, actors):
             row["id"] = str(UUID(identity))
         ids.append(quote(row["id"]))
     if ids:
-        sql(database, f"update public.vinculos_usuarios set ativo=false where id_usuario in ({','.join(ids)}) and id_organizacao in ({','.join(quote(x['org']) for x in actors)});")
+        orgs = ",".join(quote(row["org"]) for row in actors)
+        memberships = ",".join(quote(row["membership"]) for row in actors)
+        sql(database, f"""begin;
+            update public.vinculos_usuario_contratos set ativo=false,revogado_em=now()
+              where id_organizacao in ({orgs}) and id_vinculo_usuario in ({memberships});
+            update public.vinculos_usuarios set ativo=false where id_usuario in ({','.join(ids)})
+              and id in ({memberships}) and id_organizacao in ({orgs});
+            commit;""")
     if actors:
         sql(database, f"update public.organizacoes set situacao='inativa' where id in ({','.join(quote(x['org']) for x in actors)}) and nome_fantasia like 'ContaOS HML 77B %';")
     status_ok = True
@@ -217,6 +226,10 @@ def main():
         clean_env = {k: os.environ[k] for k in ("PATH", "HOME", "RUNNER_TEMP", "CONTAOS_PLAYWRIGHT_MODULE") if k in os.environ}
         result = subprocess.run(["node", "supabase/tests/v2_77b_live_browser.mjs", str(private)],
                                 env=clean_env, capture_output=True, timeout=160)
+        if result.returncode != 0:
+            detail = re.fullmatch(rb"V2_77B_BROWSER_FAILED (SETUP|AUTH|ORG|TIMELINE|ORIGIN|BACK|ISOLATION)\s*", result.stderr)
+            if detail:
+                report["browser_stage"] = detail.group(1).decode()
         require(result.returncode == 0 and result.stdout.strip() == b"V2_77B_BROWSER_PRESENTATION_RLS_PASS",
                 "HML_BROWSER_JOURNEY")
         report["status"] = "PASS"
@@ -238,8 +251,45 @@ def main():
     return 0 if report["status"] == "PASS" else 1
 
 
+def self_test():
+    from unittest.mock import patch
+
+    actor, other = [fixture(label, index, "unit") for index, label in enumerate(("A", "B"))]
+    for item in (actor, other):
+        item["id"] = str(uuid4())
+    presentation = str(uuid4())
+    own = {"id_organizacao": actor["org"], "id_contrato": actor["contract"], "itens": []}
+    event = {"id_apresentacao": presentation, "tipo": "apresentacao"}
+    outcomes = [(200, own), (403, None), (200, presentation), (200, presentation),
+                (200, {**own, "itens": [event]})]
+    with patch(__name__ + ".request", side_effect=outcomes) as transport:
+        assert exercise(actor, other, "test-token") == presentation
+        assert transport.call_args_list[1].args[3]["p_id_competencia"] == other["competence"]
+        assert transport.call_args_list[2].args[3] == transport.call_args_list[3].args[3]
+    with patch(__name__ + ".request", side_effect=[outcomes[0], (200, own)]) as transport:
+        try:
+            exercise(actor, other, "test-token")
+            raise AssertionError("cross-organization timeline accepted")
+        except FixtureError as error:
+            assert str(error) == "HML_TIMELINE_CROSS_DENIAL"
+        assert transport.call_count == 2
+    with patch(__name__ + ".sql") as database:
+        persist("test-db", [actor, other])
+        query = database.call_args.args[1]
+        assert query.count("'prestacao_contas',false") == 2
+        assert query.count("insert into public.vinculos_usuario_contratos") == 2
+        assert "administradores_master" not in query
+        assert "auth.users" not in query
+        assert "insert into public.apresentacoes_contratante" not in query
+    print("V2_77B_HML_SELF_TEST_PASS")
+
+
 if __name__ == "__main__":
     try:
+        if sys.argv[1:] == ["--self-test"]:
+            self_test()
+            raise SystemExit(0)
+        require(not sys.argv[1:], "HML_ARGUMENT")
         raise SystemExit(main())
     except FixtureError as error:
         print("V2_77B_HML_BLOCKED " + str(error))

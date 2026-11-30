@@ -1,5 +1,10 @@
 name: ContaOS V2 77B Homologação autenticada
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/p0-v2-77b-live-hml.yml'
+      - 'supabase/tests/v2_77b_live_hml.py'
+      - 'supabase/tests/v2_77b_live_browser.mjs'
   workflow_dispatch:
     inputs:
       frontend_sha:
@@ -12,8 +17,20 @@ concurrency:
   group: contaos-v2-77b-hml-identity
   cancel-in-progress: false
 jobs:
+  fixture-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar escopo limitado e isolamento sem credenciais
+        run: |
+          python3 supabase/tests/v2_77b_live_hml.py --self-test
+          node --check supabase/tests/v2_77b_live_browser.mjs
   hml-jornada:
-    if: github.repository == 'contaos999999/develop' && github.ref == 'refs/heads/main'
+    needs: fixture-contract
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'contaos999999/develop' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: hml
     timeout-minutes: 15
