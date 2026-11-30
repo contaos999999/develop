@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/p0-v2-49-reapresentacao-code.yml"
       - "supabase/migrations/20261127160826_p0_v2_49_reapresentacao_escopo.sql"
+      - "supabase/migrations/20261129155927_v2_77b_manifesto_reapresentacao.sql"
       - "supabase/tests/v2_49*"
       - "supabase/tests/history_catalog_compare.py"
   push:
@@ -12,6 +13,7 @@ on:
     paths:
       - ".github/workflows/p0-v2-49-reapresentacao-code.yml"
       - "supabase/migrations/20261127160826_p0_v2_49_reapresentacao_escopo.sql"
+      - "supabase/migrations/20261129155927_v2_77b_manifesto_reapresentacao.sql"
       - "supabase/tests/v2_49*"
       - "supabase/tests/history_catalog_compare.py"
 
@@ -47,13 +49,14 @@ jobs:
       - name: Provar reapresentação isolada e concorrência
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p provas-v2-49
           python3 supabase/tests/v2_49_reapresentacao_run.py 2>&1 | tee provas-v2-49/postgres.log
       - name: Selar origem e artefato
         run: |
           git rev-parse HEAD HEAD^{tree} > provas-v2-49/checkout.txt
           printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB" > provas-v2-49/proveniencia.txt
-          sha256sum supabase/migrations/20261127160826_p0_v2_49_reapresentacao_escopo.sql             supabase/tests/v2_49* > provas-v2-49/FONTES-SHA256SUMS
+          sha256sum supabase/migrations/20261127160826_p0_v2_49_reapresentacao_escopo.sql             supabase/migrations/20261129155927_v2_77b_manifesto_reapresentacao.sql supabase/tests/v2_49* > provas-v2-49/FONTES-SHA256SUMS
           (cd provas-v2-49 && sha256sum ./* > ../SHA256SUMS-v2-49)
           mv SHA256SUMS-v2-49 provas-v2-49/SHA256SUMS
       - name: Preservar a prova do regular 49
