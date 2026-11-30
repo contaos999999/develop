@@ -411,6 +411,25 @@ if v276_migration.is_file():
  print('V276_CATALOG_PASS: quatro funções e ACLs exatas')
 
 
+v277_timeline=root.parent/'migrations'/'20261130002955_v2_77b_linha_tempo_externa.sql'
+if v277_timeline.is_file():
+ schema='public'
+ name='listar_linha_tempo_externa_v2'
+ signature='p_id_competencia uuid, p_limite integer, p_cursor_instante timestamp with time zone, p_cursor_tipo text, p_cursor_id uuid'
+ row={'schema':schema,'name':name,'args':signature,'definer':False,'config':['search_path=""'],'auth_exec':True,'anon_exec':False}
+ if row in expected['functions'] or actual['functions'].count(row)!=1:
+  raise SystemExit('V277_LINHA_TEMPO_CATALOG_FAIL: assinatura, invocador ou ACL divergente')
+ native_query=copilot_query[:copilot_query.rindex('where (n.nspname,p.proname) in (')]+(
+  "where n.nspname='public' and p.proname='listar_linha_tempo_externa_v2';"
+ )
+ native=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',native_query],text=True))
+ body=v277_timeline.read_bytes().split(b'as $$',1)[1].split(b'$$;',1)[0]
+ if (len(native)!=1 or native[0]['body_md5']!=hashlib.md5(body).hexdigest()
+     or native[0]['service_exec'] or native[0]['public_exec'] or native[0]['returns']!='jsonb'):
+  raise SystemExit('V277_LINHA_TEMPO_CATALOG_FAIL: corpo, retorno ou grants divergentes')
+ expected['functions'].append(row)
+ print('V277_LINHA_TEMPO_CATALOG_PASS')
+
 v277_migration=root.parent/'migrations'/'20261127233223_p0_v2_77_desfechos_linha_tempo.sql'
 if v277_migration.is_file():
  v277_pins=json.loads((root/'v2_77_catalog_pins.json').read_text())
