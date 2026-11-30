@@ -396,7 +396,15 @@
     "restore_trigger_integrated_commit": "39e7baeeec3990b664ca54c6f3ae09e9f7ea3e63"
   },
   "allowed_paths": [
+    "supabase/migrations/20261130010839_v2_77b_sinais_historicos.sql",
+    "supabase/tests/v2_77b_sinais_fixture.sql",
+    "supabase/tests/v2_77b_sinais.test.sql",
+    "supabase/tests/v2_77b_sinais_catalog_pins.json",
     "supabase/migrations/20261129155927_v2_77b_manifesto_reapresentacao.sql",
+    "supabase/migrations/20261130005639_v2_77b_manifesto_apresentacao.sql",
+    "supabase/tests/v2_77b_apresentacao_catalog_pins.json",
+    "supabase/tests/v2_77b_apresentacao_fixture.sql",
+    "supabase/tests/v2_77b_apresentacao.test.sql",
     "supabase/tests/v2_77b_manifesto_catalog_pins.json",
     "supabase/tests/v2_49_manifesto_reapresentacao.test.sql",
     "scripts/zero-drift-check.test.mjs",
@@ -510,7 +518,9 @@
     "docs/executor/P0_ACTIONS_CATALOG.json",
     "scripts/p0-actions-transport.mjs",
     "scripts/p0-actions-transport.test.mjs",
-    ".github/workflows/p0-actions-orchestrator-request.yml"
+    ".github/workflows/p0-actions-orchestrator-request.yml",
+    "supabase/migrations/20261130002955_v2_77b_linha_tempo_externa.sql",
+    "supabase/tests/v2_77_linha_tempo.test.sql"
   ],
   "prompt_000_brand_01_read": true,
   "acceptance": [

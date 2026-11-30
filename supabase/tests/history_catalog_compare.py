@@ -361,6 +361,22 @@ if v248_migration.is_file():
  expected=reconcile_v248_catalog(expected,actual,v248_native,hashlib.sha256(v248_migration.read_bytes()).hexdigest(),v248_pins)
  print('V248_CATALOG_PASS: corpos, assinaturas, ACLs, RLS e privilégios exatos')
 
+v277b_signals=root.parent/'migrations'/'20261130010839_v2_77b_sinais_historicos.sql'
+if v277b_signals.is_file():
+ pins=json.loads((root/'v2_77b_sinais_catalog_pins.json').read_text())
+ if hashlib.sha256(v277b_signals.read_bytes()).hexdigest()!=pins['migration_sha256']:
+  raise SystemExit('V277B_SINAIS_CATALOG_FAIL: migration SHA-256 mismatch')
+ signals_query=copilot_query[:copilot_query.rindex('where (n.nspname,p.proname) in (')]+(
+  "where n.nspname='public' and p.proname in "
+  "('confirmar_origem_apontamento_v2','encaminhar_sinal_historico_v2','obter_sinais_historicos_apontamento_v2');"
+ )
+ signals=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',signals_query],text=True))
+ if signals!=pins['functions']:
+  raise SystemExit('V277B_SINAIS_CATALOG_FAIL: corpos, assinaturas, proprietário ou ACL divergentes')
+ keys=('schema','name','args','definer','config','auth_exec','anon_exec')
+ expected['functions'] += [{key:entry[key] for key in keys} for entry in pins['functions']]
+ print('V277B_SINAIS_CATALOG_PASS: três RPCs protegidas com metadados exatos')
+
 v249_migration=root.parent/'migrations'/'20261127160826_p0_v2_49_reapresentacao_escopo.sql'
 if v249_migration.is_file():
  v249_pins=json.loads((root/'v2_49_catalog_pins.json').read_text())
@@ -383,6 +399,19 @@ if v249_migration.is_file():
  if v249_functions!=expected_v249_functions:
   raise SystemExit('V249_CATALOG_FAIL: corpos, assinaturas, proprietário ou ACL divergentes')
  print('V249_CATALOG_PASS: corpos e ACLs exatos; catálogo original preservado')
+
+v277b_initial=root.parent/'migrations'/'20261130005639_v2_77b_manifesto_apresentacao.sql'
+if v277b_initial.is_file():
+ pins=json.loads((root/'v2_77b_apresentacao_catalog_pins.json').read_text())
+ if hashlib.sha256(v277b_initial.read_bytes()).hexdigest()!=pins['migration_sha256']:
+  raise SystemExit('V277B_APRESENTACAO_CATALOG_FAIL: migration SHA-256 mismatch')
+ initial_query=copilot_query[:copilot_query.rindex('where (n.nspname,p.proname) in (')]+(
+  "where n.nspname in ('privado','public') and p.proname='registrar_apresentacao';"
+ )
+ initial_functions=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',initial_query],text=True))
+ if initial_functions!=pins['functions']:
+  raise SystemExit('V277B_APRESENTACAO_CATALOG_FAIL: corpos, assinaturas, proprietário ou ACL divergentes')
+ print('V277B_APRESENTACAO_CATALOG_PASS: wrapper, corpo privado e ACLs exatos')
 
 v276_migration=root.parent/'migrations'/'20261127211427_p0_v2_76_parecer_apresentacao.sql'
 if v276_migration.is_file():
@@ -420,6 +449,25 @@ if v276_migration.is_file():
    raise SystemExit('V276_CATALOG_FAIL: assinatura legada foi alterada')
  print('V276_CATALOG_PASS: quatro funções e ACLs exatas')
 
+
+v277_timeline=root.parent/'migrations'/'20261130002955_v2_77b_linha_tempo_externa.sql'
+if v277_timeline.is_file():
+ schema='public'
+ name='listar_linha_tempo_externa_v2'
+ signature='p_id_competencia uuid, p_limite integer, p_cursor_instante timestamp with time zone, p_cursor_tipo text, p_cursor_id uuid'
+ row={'schema':schema,'name':name,'args':signature,'definer':False,'config':['search_path=""'],'auth_exec':True,'anon_exec':False}
+ if row in expected['functions'] or actual['functions'].count(row)!=1:
+  raise SystemExit('V277_LINHA_TEMPO_CATALOG_FAIL: assinatura, invocador ou ACL divergente')
+ native_query=copilot_query[:copilot_query.rindex('where (n.nspname,p.proname) in (')]+(
+  "where n.nspname='public' and p.proname='listar_linha_tempo_externa_v2';"
+ )
+ native=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',native_query],text=True))
+ body=v277_timeline.read_bytes().split(b'as $$',1)[1].split(b'$$;',1)[0]
+ if (len(native)!=1 or native[0]['body_md5']!=hashlib.md5(body).hexdigest()
+     or native[0]['service_exec'] or native[0]['public_exec'] or native[0]['returns']!='jsonb'):
+  raise SystemExit('V277_LINHA_TEMPO_CATALOG_FAIL: corpo, retorno ou grants divergentes')
+ expected['functions'].append(row)
+ print('V277_LINHA_TEMPO_CATALOG_PASS')
 
 v277_migration=root.parent/'migrations'/'20261127233223_p0_v2_77_desfechos_linha_tempo.sql'
 if v277_migration.is_file():
