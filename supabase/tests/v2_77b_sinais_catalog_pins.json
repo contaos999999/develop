@@ -1,0 +1,92 @@
+{
+  "migration_sha256": "3e73fdf702f2872dfc9355536593360d5a84ea3233d181c61e39b2421ddd49c5",
+  "functions": [
+    {
+      "schema": "public",
+      "name": "confirmar_origem_apontamento_v2",
+      "args": "p_id_apontamento uuid, p_id_requisito uuid, p_fundamento text",
+      "returns": "uuid",
+      "owner": "postgres",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "body_md5": "068729a5d9ddd569729bb164bf45221f",
+      "language": "plpgsql",
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false,
+      "service_exec": false,
+      "acl": [
+        {
+          "grantee": "authenticated",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "encaminhar_sinal_historico_v2",
+      "args": "p_id_apontamento uuid, p_id_apontamento_anterior uuid, p_tipo text",
+      "returns": "uuid",
+      "owner": "postgres",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "body_md5": "e359cab737855d7e9757f81ab048d6ef",
+      "language": "plpgsql",
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false,
+      "service_exec": false,
+      "acl": [
+        {
+          "grantee": "authenticated",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "obter_sinais_historicos_apontamento_v2",
+      "args": "p_id_apontamento uuid, p_limite integer",
+      "returns": "jsonb",
+      "owner": "postgres",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "body_md5": "b3f46892c70aa42cf027c35915959922",
+      "language": "plpgsql",
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false,
+      "service_exec": false,
+      "acl": [
+        {
+          "grantee": "authenticated",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    }
+  ]
+}
