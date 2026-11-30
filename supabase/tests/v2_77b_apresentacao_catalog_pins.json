@@ -1,0 +1,73 @@
+{
+  "migration_sha256": "8d0dabe295d1c5b24af081147bdc48fb4738955e69eabfe2fc730369263b278d",
+  "functions": [
+    {
+      "schema": "privado",
+      "name": "registrar_apresentacao",
+      "args": "p_id_competencia uuid, p_idempotency_key text, p_protocolo text, p_forma_apresentacao text, p_id_comprovante_arquivo uuid",
+      "returns": "uuid",
+      "owner": "postgres",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": true,
+      "body_md5": "af92ba3f422b9c8c46181775542d356c",
+      "language": "plpgsql",
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false,
+      "service_exec": true,
+      "acl": [
+        {
+          "grantee": "authenticated",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "service_role",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "registrar_apresentacao",
+      "args": "p_id_competencia uuid, p_idempotency_key text, p_protocolo text, p_forma_apresentacao text, p_id_comprovante_arquivo uuid",
+      "returns": "uuid",
+      "owner": "postgres",
+      "config": [
+        "search_path=\"\""
+      ],
+      "definer": false,
+      "body_md5": "04a77d9e3bff76fe4b5b25e42ce24176",
+      "language": "sql",
+      "anon_exec": false,
+      "auth_exec": true,
+      "public_exec": false,
+      "service_exec": true,
+      "acl": [
+        {
+          "grantee": "authenticated",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "service_role",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    }
+  ]
+}
