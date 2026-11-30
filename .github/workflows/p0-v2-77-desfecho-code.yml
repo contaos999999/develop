@@ -5,6 +5,7 @@ on:
       - ".github/workflows/p0-v2-77-desfecho-code.yml"
       - "supabase/migrations/20261127233223_p0_v2_77_desfechos_linha_tempo.sql"
       - "supabase/tests/v2_77*"
+      - "supabase/migrations/20261130010839_v2_77b_sinais_historicos.sql"
       - "supabase/tests/history_catalog_compare.py"
   push:
     branches: [main]
@@ -12,6 +13,7 @@ on:
       - ".github/workflows/p0-v2-77-desfecho-code.yml"
       - "supabase/migrations/20261127233223_p0_v2_77_desfechos_linha_tempo.sql"
       - "supabase/tests/v2_77*"
+      - "supabase/migrations/20261130010839_v2_77b_sinais_historicos.sql"
       - "supabase/tests/history_catalog_compare.py"
 permissions:
   contents: read
@@ -46,6 +48,16 @@ jobs:
           set -euo pipefail
           mkdir -p provas-v2-77
           python3 supabase/tests/v2_77_desfecho_run.py 2>&1 | tee provas-v2-77/postgres.log
+      - name: Provar vínculos e encaminhamento dos sinais históricos
+        shell: bash
+        run: |
+          set -euo pipefail
+          createdb contaos_v277_sinais
+          PGDATABASE=contaos_v277_sinais psql -X -v ON_ERROR_STOP=1 \
+            -f supabase/tests/v2_49_reapresentacao_fixture.sql \
+            -f supabase/tests/v2_77b_sinais_fixture.sql \
+            -f supabase/migrations/20261130010839_v2_77b_sinais_historicos.sql \
+            -f supabase/tests/v2_77b_sinais.test.sql | tee provas-v2-77/sinais.log
       - name: Selar origem e artefato
         if: always()
         run: |
@@ -55,6 +67,8 @@ jobs:
           printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB" > provas-v2-77/proveniencia.txt
           sha256sum supabase/migrations/20261101214949_0030_fechamento_funcional_v1_v2.sql supabase/migrations/20261102174252_v105_confiar_mutacao_interna_escopo.sql supabase/tests/v2_77* .github/workflows/p0-v2-77-desfecho-code.yml > provas-v2-77/FONTES-SHA256SUMS
           if test -f supabase/migrations/20261127233223_p0_v2_77_desfechos_linha_tempo.sql; then sha256sum supabase/migrations/20261127233223_p0_v2_77_desfechos_linha_tempo.sql >> provas-v2-77/FONTES-SHA256SUMS; fi
+          sha256sum supabase/migrations/20261130010839_v2_77b_sinais_historicos.sql \
+            supabase/tests/v2_49_reapresentacao_fixture.sql >> provas-v2-77/FONTES-SHA256SUMS
           (cd provas-v2-77 && sha256sum ./* > ../SHA256SUMS-v2-77)
           mv SHA256SUMS-v2-77 provas-v2-77/SHA256SUMS
       - name: Preservar a prova do regular 77A
