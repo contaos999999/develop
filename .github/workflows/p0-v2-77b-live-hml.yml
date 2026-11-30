@@ -1,0 +1,70 @@
+name: ContaOS V2 77B Homologação autenticada
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p0-v2-77b-live-hml.yml'
+      - 'supabase/tests/v2_77b_live_hml.py'
+      - 'supabase/tests/v2_77b_live_browser.mjs'
+  workflow_dispatch:
+    inputs:
+      frontend_sha:
+        description: SHA do frontend HML conferido na Vercel
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: contaos-v2-77b-hml-identity
+  cancel-in-progress: false
+jobs:
+  fixture-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verificar escopo limitado e isolamento sem credenciais
+        run: |
+          python3 supabase/tests/v2_77b_live_hml.py --self-test
+          node --check supabase/tests/v2_77b_live_browser.mjs
+  hml-jornada:
+    needs: fixture-contract
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'contaos999999/develop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: hml
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Conferir fonte do frontend e preparar o navegador sem credenciais
+        env:
+          FRONTEND_SHA: ${{ inputs.frontend_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$FRONTEND_SHA" =~ ^[0-9a-f]{40}$ ]]
+          live="$(git ls-remote https://github.com/contaos999999/contaos-hml-control.git refs/heads/main | cut -f1)"
+          test "$live" = "$FRONTEND_SHA"
+          python3 -m py_compile supabase/tests/v2_77b_live_hml.py
+          node --check supabase/tests/v2_77b_live_browser.mjs
+          npm install --prefix "$RUNNER_TEMP/contaos-77b-playwright" --no-save --no-package-lock --ignore-scripts playwright@1.64.1
+          "$RUNNER_TEMP/contaos-77b-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Criar contas efêmeras e validar Auth, RLS, manifesto inicial e navegador
+        env:
+          DATABASE_URL: ${{ secrets.CONTAOS_HML_DATABASE_URL }}
+          AUTH_ADMIN_KEY: ${{ secrets.CONTAOS_HML_AUTH_ADMIN_KEY || secrets.CONTAOS_HML_SERVICE_ROLE_KEY }}
+          FRONTEND_SHA: ${{ inputs.frontend_sha }}
+          CONTAOS_PLAYWRIGHT_MODULE: ${{ runner.temp }}/contaos-77b-playwright/node_modules/playwright/index.mjs
+        run: python3 supabase/tests/v2_77b_live_hml.py
+      - name: Publicar somente o resultado sanitizado
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: contaos-77b-hml-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/contaos-77b-hml/report.json
+          if-no-files-found: ignore
+          retention-days: 30
