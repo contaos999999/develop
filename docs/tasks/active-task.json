@@ -503,7 +503,9 @@
     "docs/executor/P0_ACTIONS_CATALOG.json",
     "scripts/p0-actions-transport.mjs",
     "scripts/p0-actions-transport.test.mjs",
-    ".github/workflows/p0-actions-orchestrator-request.yml"
+    ".github/workflows/p0-actions-orchestrator-request.yml",
+    "supabase/migrations/20261130002955_v2_77b_linha_tempo_externa.sql",
+    "supabase/tests/v2_77_linha_tempo.test.sql"
   ],
   "prompt_000_brand_01_read": true,
   "acceptance": [
