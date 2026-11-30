@@ -361,6 +361,22 @@ if v248_migration.is_file():
  expected=reconcile_v248_catalog(expected,actual,v248_native,hashlib.sha256(v248_migration.read_bytes()).hexdigest(),v248_pins)
  print('V248_CATALOG_PASS: corpos, assinaturas, ACLs, RLS e privilégios exatos')
 
+v277b_signals=root.parent/'migrations'/'20261130010839_v2_77b_sinais_historicos.sql'
+if v277b_signals.is_file():
+ pins=json.loads((root/'v2_77b_sinais_catalog_pins.json').read_text())
+ if hashlib.sha256(v277b_signals.read_bytes()).hexdigest()!=pins['migration_sha256']:
+  raise SystemExit('V277B_SINAIS_CATALOG_FAIL: migration SHA-256 mismatch')
+ signals_query=copilot_query[:copilot_query.rindex('where (n.nspname,p.proname) in (')]+(
+  "where n.nspname='public' and p.proname in "
+  "('confirmar_origem_apontamento_v2','encaminhar_sinal_historico_v2','obter_sinais_historicos_apontamento_v2');"
+ )
+ signals=json.loads(subprocess.check_output(['psql',db,'-X','-qAt','-v','ON_ERROR_STOP=1','-c',signals_query],text=True))
+ if signals!=pins['functions']:
+  raise SystemExit('V277B_SINAIS_CATALOG_FAIL: corpos, assinaturas, proprietário ou ACL divergentes')
+ keys=('schema','name','args','definer','config','auth_exec','anon_exec')
+ expected['functions'] += [{key:entry[key] for key in keys} for entry in pins['functions']]
+ print('V277B_SINAIS_CATALOG_PASS: três RPCs protegidas com metadados exatos')
+
 v249_migration=root.parent/'migrations'/'20261127160826_p0_v2_49_reapresentacao_escopo.sql'
 if v249_migration.is_file():
  v249_pins=json.loads((root/'v2_49_catalog_pins.json').read_text())
