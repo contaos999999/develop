@@ -24,9 +24,16 @@ create table public.aprovacoes(id_competencia uuid,tipo text,status text,hash_co
 create table public.execucoes_analise(id_competencia uuid,status text,tipo text,hash_entrada text,
   concluida_em timestamptz,criado_em timestamptz);
 create table public.arquivos(id uuid primary key,id_organizacao uuid,id_contrato uuid,status_seguranca text);
-create table public.contestacoes(id_ciclo uuid,status_aprovacao text,hash text);
-create table public.versoes_documento(id uuid primary key,hash text);
-create table public.tarefas_diligencia(id_ciclo uuid,id_evidencia_versao_documento uuid,status text);
+create table public.apontamentos_contratante(id uuid primary key,id_organizacao uuid,id_contrato uuid,id_competencia uuid,id_ciclo uuid);
+create table public.contestacoes(id uuid primary key,id_organizacao uuid,id_contrato uuid,id_competencia uuid,id_ciclo uuid,
+  id_apontamento uuid,versao integer,status_aprovacao text,hash text,aprovado_por uuid,aprovado_em timestamptz);
+create table public.documentos_competencia(id uuid primary key,id_organizacao uuid,id_contrato uuid,id_competencia uuid);
+create table public.versoes_documento(id uuid primary key,hash text,id_organizacao uuid,
+  id_contrato uuid,id_documento_contrato uuid,id_documento_competencia uuid);
+create table public.tarefas_diligencia(id uuid primary key,id_organizacao uuid,id_contrato uuid,id_competencia uuid,
+  id_ciclo uuid,id_evidencia_versao_documento uuid,status text);
+create table public.itens_pacote_competencia(id_organizacao uuid,id_contrato uuid,id_competencia uuid,id_pacote uuid,
+  entidade_tipo text,entidade_id uuid,versao_id uuid,hash text,ordem integer,metadados jsonb);
 create table public.pacotes_reapresentacao(id uuid primary key default gen_random_uuid(),id_organizacao uuid,
   id_contrato uuid,id_competencia uuid,id_ciclo uuid,numero integer,hash text,snapshot jsonb,
   criado_por uuid,reapresentado_em timestamptz);
