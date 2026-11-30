@@ -396,6 +396,9 @@
     "restore_trigger_integrated_commit": "39e7baeeec3990b664ca54c6f3ae09e9f7ea3e63"
   },
   "allowed_paths": [
+    ".github/workflows/p0-v2-77b-live-hml.yml",
+    "supabase/tests/v2_77b_live_hml.py",
+    "supabase/tests/v2_77b_live_browser.mjs",
     "supabase/migrations/20261130010839_v2_77b_sinais_historicos.sql",
     "supabase/tests/v2_77b_sinais_fixture.sql",
     "supabase/tests/v2_77b_sinais.test.sql",
