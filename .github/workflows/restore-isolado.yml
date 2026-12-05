@@ -22,6 +22,7 @@ on:
       - '.github/workflows/p0-v117-browser-hml.yml'
       - 'supabase/tests/p0_v117_revisao*'
       - 'supabase/tests/history_catalog_compare.py'
+      - 'supabase/tests/v3_50_*'
       - 'supabase/tests/rbac_matrix.sql'
       - '.github/workflows/restore-isolado.yml'
       - '.github/workflows/p0-crud-cadastros-hml.yml'
@@ -49,6 +50,7 @@ on:
       - '.github/workflows/p0-v117-browser-hml.yml'
       - 'supabase/tests/p0_v117_revisao*'
       - 'supabase/tests/history_catalog_compare.py'
+      - 'supabase/tests/v3_50_*'
       - 'supabase/tests/hml_acceptance.sql'
       - 'supabase/tests/workflow_bopla.sql'
       - 'supabase/tests/alert_task_bopla.sql'
@@ -435,6 +437,14 @@ jobs:
           set -euo pipefail
           PYTHONPATH=supabase/tests python3 supabase/tests/remaining_domains/history_quarantine_local.py | tee restore-proof/history-quarantine-local.txt
           grep -Fxq 'HISTORY_QUARANTINE_LOCAL_SQL_PASS' restore-proof/history-quarantine-local.txt
+
+      - name: Dashboard financeiro V3 com RLS e precisão decimal
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" -X -qAt -v ON_ERROR_STOP=1 -f supabase/tests/v3_50_dashboard_financeiro.sql | tee restore-proof/v3-50-dashboard-financeiro.txt
+          grep -qx 'V350_DASHBOARD_FINANCEIRO_PASS' restore-proof/v3-50-dashboard-financeiro.txt
 
       - name: Registrar histórico reconstruído
         shell: bash
